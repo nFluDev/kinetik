@@ -10,6 +10,11 @@ Tasks:
 - [ ] Handle tap-disabled events and revocation
 - [ ] Create self-signed code signing cert (user may need to type the Mac password) and sign builds
 - [ ] Spike: grant, change code, rebuild, confirm grant persists
+From P02 (engine API, `src-tauri/src/engine/mod.rs`):
+- Send `KeyEvent {time, is_character, is_repeat}`; `time` and the ticker's `now` are Durations from one shared monotonic origin.
+- The REQ-010 exclusions and REQ-011 (modifier presses count, once per press, not on release) are capture's job; unit test the classification.
+- Call `reading` until it returns None, so an ended session's data is dropped.
+- Remove the `expect(dead_code)` in main.rs once the engine is used.
 Acceptance criteria:
 - REQ-020, REQ-021, REQ-023, REQ-024 met
 - REQ-063 proven by the spike, or reported to the user with options
