@@ -34,7 +34,13 @@
     ],
     "macOS": {
       "minimumSystemVersion": "11.0",
-      "signingIdentity": "Kinetik Code Signing"
+      "signingIdentity": "Kinetik Code Signing",
+      "dmg": {
+        "background": "icons/dmg-background.png",
+        "windowSize": { "width": 660, "height": 400 },
+        "appPosition": { "x": 180, "y": 205 },
+        "applicationFolderPosition": { "x": 480, "y": 205 }
+      }
     }
   }
 }

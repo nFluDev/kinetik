@@ -22,10 +22,12 @@ System font (SF Pro). Numbers use tabular figures. Value 40px/600, unit 11px/600
 ## Space and shape
 4px grid. Window radius 12, control radius 6. Mini window 168x104.
 
-## Symbol (approved: A, "fast key")
-Monochrome template image in the menu bar; also the base of the app icon. SVG, viewBox 0 0 18 18, stroke 1.6, round caps/joins, no fill:
-`M1 6h4 M0 9h5 M1 12h4`, rect x7 y3.5 w10 h11 rx2.5, `M10.5 11h3`.
-Inset by the stroke width when exporting so nothing clips at x=0.
+## Symbol (B, "pulse"; A was recorded by mistake, corrected 2026-12-31)
+Monochrome template image in the menu bar; also the app icon and the dmg window. SVG, viewBox 0 0 18 18, stroke 1.6, round caps/joins, no fill:
+rect x1.5 y2.5 w15 h13 rx3, `M4 9.5h2.5l1.5-3.5 2 6 1.5-2.5H14`.
+
+## DMG window
+660x400, pale blue with soft white bubbles of mixed sizes; drawn by scripts/dmg-background.swift.
 
 ## Motion
 Value updates 4x per second without animation. Sparkline not included.

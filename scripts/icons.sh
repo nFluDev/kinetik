@@ -10,3 +10,4 @@ for f in 32x32.png 128x128.png 128x128@2x.png icon.icns icon.ico; do
   cp "$tmp/app/$f" "src-tauri/icons/$f"
 done
 cp "$tmp/tray/36x36.png" src-tauri/icons/tray.png
+xcrun swift scripts/dmg-background.swift src-tauri/icons/dmg-background.png

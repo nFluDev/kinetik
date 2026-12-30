@@ -60,4 +60,4 @@ Count key events only; never store or transmit what was typed. No network.
 History/statistics, mouse clicks, global shortcut, Windows, Linux, other UI languages, Apple notarization, App Store.
 
 ## Coverage
-1-13 CLOSED, 14 CLOSED (GitHub Releases), 15 CLOSED (free only), 16 CLOSED (Windows then Linux later). Summary APPROVED by user 2026-12-30. Mockup APPROVED with symbol A. Discovery closed; specs now live in docs/spec.
+1-13 CLOSED, 14 CLOSED (GitHub Releases), 15 CLOSED (free only), 16 CLOSED (Windows then Linux later). Summary APPROVED by user 2026-12-30. Mockup APPROVED with symbol B. Discovery closed; specs now live in docs/spec.

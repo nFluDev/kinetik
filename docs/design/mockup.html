@@ -119,7 +119,7 @@ textarea{width:100%;height:56px;margin-top:8px;padding:8px;border:1px solid var(
 </div>
 
 <h2>3. Sembol seçenekleri</h2>
-<p class="help">Tıklayınca menü çubuğunda o sembol görünür. Önerim: A.</p>
+<p class="help">Tıklayınca menü çubuğunda o sembol görünür. Seçilen: B.</p>
 <div class="icons" id="icons"></div>
 
 <script>
@@ -130,7 +130,7 @@ const icons={
  C:['Hareketli K','<path d="M5 2.5 3.5 15.5M14.5 3 5 9.5l8 6"/>']
 };
 const svg=(k,s=18)=>`<svg width="${s}" height="${s}" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icons[k][1]}</svg>`;
-let icon='A',mode='wpm',paused=false,keys=[],start=0;
+let icon='B',mode='wpm',paused=false,keys=[],start=0;
 
 $('type').addEventListener('keydown',e=>{
   if(e.repeat||paused)return;
