@@ -95,3 +95,8 @@ button.primary {
   font-size: 11px;
   margin-top: 12px;
 }
+progress {
+  width: 100%;
+  margin-top: 8px;
+  accent-color: var(--accent);
+}

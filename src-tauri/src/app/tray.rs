@@ -14,6 +14,7 @@ use super::{
     settings::Settings,
     status_item,
     title::Title,
+    updater,
 };
 use crate::engine::Mode;
 
@@ -26,6 +27,8 @@ const MINI_ID: &str = "mini";
 const PAUSE_ID: &str = "pause";
 const SETTINGS_ID: &str = "settings";
 const QUIT_ID: &str = "quit";
+const UPDATES_ID: &str = "updates";
+const UPDATES_TEXT: &str = "Check for Updates…";
 
 /// The menu items whose look changes.
 pub struct Items {
@@ -34,6 +37,7 @@ pub struct Items {
     kpm: CheckMenuItem<Wry>,
     mini: CheckMenuItem<Wry>,
     pause: MenuItem<Wry>,
+    updates: MenuItem<Wry>,
 }
 
 impl Items {
@@ -45,6 +49,13 @@ impl Items {
 
     pub fn check_mini(&self, shown: bool) -> tauri::Result<()> {
         self.mini.set_checked(shown)
+    }
+
+    pub fn update_text(&self, version: Option<&str>) -> tauri::Result<()> {
+        match version {
+            Some(version) => self.updates.set_text(format!("Update to {version}…")),
+            None => self.updates.set_text(UPDATES_TEXT),
+        }
     }
 
     pub fn pause_text(&self, paused: bool) -> tauri::Result<()> {
@@ -59,8 +70,6 @@ impl Items {
 pub fn create(app: &AppHandle, settings: &Settings) -> tauri::Result<Items> {
     let check =
         |id, text, checked| CheckMenuItem::with_id(app, id, text, true, checked, None::<&str>);
-    // Disabled until the phase that builds what they open.
-    let later = |id, text| MenuItem::with_id(app, id, text, false, None::<&str>);
 
     let items = Items {
         wpm: check(WPM_ID, "Words per Minute", settings.mode == Mode::Wpm)?,
@@ -68,6 +77,7 @@ pub fn create(app: &AppHandle, settings: &Settings) -> tauri::Result<Items> {
         kpm: check(KPM_ID, "Keys per Minute", settings.mode == Mode::Kpm)?,
         mini: check(MINI_ID, "Show Mini Window", settings.show_mini)?,
         pause: MenuItem::with_id(app, PAUSE_ID, "Pause Counting", true, None::<&str>)?,
+        updates: updates_item(app)?,
     };
     let quit = quit_item(app)?;
     let menu = Menu::with_items(
@@ -81,7 +91,7 @@ pub fn create(app: &AppHandle, settings: &Settings) -> tauri::Result<Items> {
             &items.pause,
             &PredefinedMenuItem::separator(app)?,
             &settings_item(app)?,
-            &later("updates", "Check for Updates…")?,
+            &items.updates,
             &quit,
         ],
     )?;
@@ -97,6 +107,7 @@ pub fn create(app: &AppHandle, settings: &Settings) -> tauri::Result<Items> {
             MINI_ID => controller::toggle_mini(app),
             PAUSE_ID => controller::toggle_pause(app),
             SETTINGS_ID => pages::open(app, Page::Settings),
+            UPDATES_ID => updater::check(app, true),
             QUIT_ID => app.exit(0),
             _ => {}
         })
@@ -106,6 +117,10 @@ pub fn create(app: &AppHandle, settings: &Settings) -> tauri::Result<Items> {
 
 fn settings_item(app: &AppHandle) -> tauri::Result<MenuItem<Wry>> {
     MenuItem::with_id(app, SETTINGS_ID, "Settings…", true, Some("CmdOrCtrl+,"))
+}
+
+fn updates_item(app: &AppHandle) -> tauri::Result<MenuItem<Wry>> {
+    MenuItem::with_id(app, UPDATES_ID, UPDATES_TEXT, true, None::<&str>)
 }
 
 fn quit_item(app: &AppHandle) -> tauri::Result<MenuItem<Wry>> {
@@ -124,6 +139,7 @@ pub fn app_menu(app: &AppHandle) -> tauri::Result<Menu<Wry>> {
             &PredefinedMenuItem::about(app, None, None)?,
             &PredefinedMenuItem::separator(app)?,
             &settings_item(app)?,
+            &updates_item(app)?,
             &PredefinedMenuItem::separator(app)?,
             &PredefinedMenuItem::hide(app, None)?,
             &PredefinedMenuItem::hide_others(app, None)?,

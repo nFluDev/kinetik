@@ -5,6 +5,7 @@ src-tauri/gen/
 .DS_Store
 *.key
 *.p12
+*.dmg
 *.pem
 .env
 .claude/settings.local.json

@@ -8,6 +8,7 @@
     "dev": "tauri dev",
     "test": "cd src-tauri && cargo test && cargo clippy --all-targets -- -D warnings",
     "build:universal": "tauri build --target universal-apple-darwin",
+    "release": "sh scripts/release.sh",
     "icons": "sh scripts/icons.sh"
   },
   "devDependencies": {

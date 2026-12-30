@@ -220,6 +220,17 @@ pub fn set_auto_update_check(app: &AppHandle, on: bool) {
         .change(|settings| settings.auto_update_check = on);
 }
 
+pub fn update_checked(app: &AppHandle, at: u64) {
+    app.state::<Controller>()
+        .change(|settings| settings.last_update_check = Some(at));
+}
+
+/// The menu item names the version while one is waiting.
+pub fn offer_update(app: &AppHandle, version: Option<&str>) {
+    let controller = app.state::<Controller>();
+    report(controller.items.update_text(version));
+}
+
 /// The menu item: a minimized window comes back instead of being closed.
 pub fn toggle_mini(app: &AppHandle) {
     let shown = app.state::<Controller>().lock().settings.show_mini;

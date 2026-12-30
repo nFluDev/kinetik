@@ -7,6 +7,7 @@ mod settings;
 mod status_item;
 mod title;
 mod tray;
+mod updater;
 mod view;
 
 use tauri::{Manager, RunEvent, WindowEvent};
@@ -29,6 +30,7 @@ pub fn run() {
             MacosLauncher::LaunchAgent,
             None,
         ))
+        .plugin(tauri_plugin_updater::Builder::new().build())
         .invoke_handler(tauri::generate_handler![
             controller::mini_ready,
             controller::mini_close,
@@ -41,6 +43,8 @@ pub fn run() {
             pages::page_close,
             pages::open_input_monitoring,
             pages::reopen_app,
+            updater::update_state,
+            updater::update_install,
         ])
         .setup(|app| {
             #[cfg(target_os = "macos")]
@@ -59,9 +63,11 @@ pub fn run() {
             let items = tray::create(app.handle(), &settings)?;
             let saved = settings.mini_x.zip(settings.mini_y);
             app.manage(Controller::new(settings, path, meter, items));
+            app.manage(updater::Updates::default());
             app.set_menu(tray::app_menu(app.handle())?)?;
             mini::create(app.handle(), saved)?;
             controller::apply_saved(app.handle());
+            updater::start(app.handle());
             Ok(())
         })
         .build(tauri::generate_context!())

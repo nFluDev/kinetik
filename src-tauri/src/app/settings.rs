@@ -26,6 +26,8 @@ pub struct Settings {
     pub pinned: bool,
     pub mini_x: Option<f64>,
     pub mini_y: Option<f64>,
+    /// Unix seconds of the last update check that got an answer.
+    pub last_update_check: Option<u64>,
 }
 
 impl Default for Settings {
@@ -39,6 +41,7 @@ impl Default for Settings {
             pinned: true,
             mini_x: None,
             mini_y: None,
+            last_update_check: None,
         }
     }
 }
@@ -61,6 +64,7 @@ impl Settings {
             pinned: field(&stored, "pinned", default.pinned),
             mini_x: field(&stored, "mini_x", default.mini_x),
             mini_y: field(&stored, "mini_y", default.mini_y),
+            last_update_check: field(&stored, "last_update_check", default.last_update_check),
         }
     }
 
@@ -154,6 +158,7 @@ mod tests {
             pinned: false,
             mini_x: Some(12.5),
             mini_y: Some(-3.0),
+            last_update_check: Some(1_800_000_000),
         };
         settings.save(&path).unwrap();
         assert_eq!(Settings::load(&path), settings);

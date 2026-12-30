@@ -16,15 +16,17 @@ use crate::engine::Mode;
 pub enum Page {
     Settings,
     Welcome,
+    Update,
 }
 
 impl Page {
-    const ALL: [Self; 2] = [Self::Settings, Self::Welcome];
+    const ALL: [Self; 3] = [Self::Settings, Self::Welcome, Self::Update];
 
-    fn label(self) -> &'static str {
+    pub fn label(self) -> &'static str {
         match self {
             Self::Settings => "settings",
             Self::Welcome => "welcome",
+            Self::Update => "update",
         }
     }
 
@@ -33,6 +35,7 @@ impl Page {
         match self {
             Self::Settings => ("Kinetik Settings", 360.0, 400.0),
             Self::Welcome => ("Welcome to Kinetik", 380.0, 300.0),
+            Self::Update => ("Kinetik Update", 360.0, 170.0),
         }
     }
 }
@@ -50,19 +53,32 @@ pub fn is_page(label: &str) -> bool {
 
 /// Opens the window, or brings it forward if it is already open.
 pub fn open(app: &AppHandle, page: Page) {
+    show(app, page, true);
+}
+
+/// Opens the window without taking the keyboard from the app being used,
+/// for things the user did not ask for.
+pub fn open_quietly(app: &AppHandle, page: Page) {
+    show(app, page, false);
+}
+
+fn show(app: &AppHandle, page: Page, focus: bool) {
     let window = match app.get_webview_window(page.label()) {
         Some(window) => Ok(window),
-        None => build(app, page),
+        None => build(app, page, focus),
     };
     report(window.and_then(|window| {
         // A window can only come forward once the app is a regular one.
         controller::refresh_dock_icon(app, None);
-        window.show()?;
-        window.set_focus()
+        if focus {
+            window.show()?;
+            window.set_focus()?;
+        }
+        Ok(())
     }));
 }
 
-fn build(app: &AppHandle, page: Page) -> tauri::Result<WebviewWindow> {
+fn build(app: &AppHandle, page: Page, focus: bool) -> tauri::Result<WebviewWindow> {
     let (title, width, height) = page.frame();
     let url = WebviewUrl::App(format!("{}.html", page.label()).into());
     WebviewWindowBuilder::new(app, page.label(), url)
@@ -71,6 +87,7 @@ fn build(app: &AppHandle, page: Page) -> tauri::Result<WebviewWindow> {
         .resizable(false)
         .maximizable(false)
         .minimizable(false)
+        .focused(focus)
         .center()
         .build()
 }
