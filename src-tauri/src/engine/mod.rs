@@ -23,7 +23,8 @@ pub struct KeyEvent {
     pub is_repeat: bool,
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+#[serde(rename_all = "lowercase")]
 pub enum Mode {
     Wpm,
     Kps,
@@ -113,21 +114,15 @@ impl Engine {
         })
     }
 
-    // Used by the pause menu item (P04).
-    #[cfg_attr(not(test), expect(dead_code))]
     pub fn pause(&mut self) {
         self.paused = true;
         self.session = None;
     }
 
-    // Used by the pause menu item (P04).
-    #[cfg_attr(not(test), expect(dead_code))]
     pub fn resume(&mut self) {
         self.paused = false;
     }
 
-    // Used by the pause menu item (P04).
-    #[cfg_attr(not(test), expect(dead_code))]
     pub fn is_paused(&self) -> bool {
         self.paused
     }

@@ -6,9 +6,9 @@ Read ONLY: docs/spec/features/menu-bar.md, docs/spec/features/measurement.md, do
 Touch: src-tauri/src/app/
 From P03: capture status is only logged in app/meter.rs; forward it for the warning state (REQ-032). Show the first reading at once (meter already ticks immediately). Engine pause/resume carry `expect(dead_code)`; remove it.
 Tasks:
-- [ ] Settings store (load, save, defaults, corrupt file)
-- [ ] Ticker only while active
-- [ ] Tray title/icon states, menu, pause, mode
+- [x] Settings store (load, save, defaults, corrupt file)
+- [x] Ticker only while active
+- [x] Tray title/icon states, menu, pause, mode
 Acceptance criteria:
 - REQ-030, REQ-031, REQ-032 verified by screenshot
 - REQ-002 still holds
