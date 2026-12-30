@@ -1,0 +1,16 @@
+{
+  "name": "kinetik",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "scripts": {
+    "tauri": "tauri",
+    "dev": "tauri dev",
+    "test": "cd src-tauri && cargo test && cargo clippy --all-targets -- -D warnings",
+    "build:universal": "tauri build --target universal-apple-darwin",
+    "icons": "sh scripts/icons.sh"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.13.1"
+  }
+}

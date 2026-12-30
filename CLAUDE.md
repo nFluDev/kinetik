@@ -6,8 +6,9 @@ Read `docs/HANDOFF.md`, then follow `docs/PROTOCOL.md`. Map: `docs/INDEX.md`. Ta
 
 ## Commands (valid after P01)
 - dev: `npm run tauri dev`
-- check: `cargo test && cargo clippy -- -D warnings` (in src-tauri)
-- universal build: `npm run tauri build -- --target universal-apple-darwin`
+- check: `npm test` (cargo test + clippy, warnings fail)
+- universal build: `npm run build:universal`
+- icons from scripts/*.svg: `npm run icons`
 
 ## Rules
 - Never store or log typed text or key codes.
