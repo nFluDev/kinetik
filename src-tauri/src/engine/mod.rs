@@ -31,6 +31,17 @@ pub enum Mode {
     Kpm,
 }
 
+impl Mode {
+    /// The mode after this one, for the mini window's unit button.
+    pub fn next(self) -> Self {
+        match self {
+            Mode::Wpm => Mode::Kps,
+            Mode::Kps => Mode::Kpm,
+            Mode::Kpm => Mode::Wpm,
+        }
+    }
+}
+
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum Reading {
     Wpm(u32),

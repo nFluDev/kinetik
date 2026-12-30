@@ -6,3 +6,4 @@
 - REQ-044 Remembers position, visibility, pin. Off-screen position (monitor removed) is pulled back.
 - REQ-045 States: idle "0" muted, typing, paused, no access.
 - REQ-046 Light/dark follows system; override in settings.
+- REQ-047 While the window is open the app is in the Dock and Cmd+Tab (decision 005). Unpinned it behaves like a normal window: clicking or selecting the app brings it forward.

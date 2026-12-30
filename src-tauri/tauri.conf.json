@@ -8,6 +8,8 @@
   },
   "app": {
     "windows": [],
+    "macOSPrivateApi": true,
+    "withGlobalTauri": true,
     "security": {
       "csp": "default-src 'self'"
     }

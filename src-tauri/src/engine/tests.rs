@@ -206,3 +206,10 @@ fn keys_per_minute_counts_every_press() {
     // 3 presses in 2 s, the non-character one included.
     assert_eq!(engine.reading(Mode::Kpm, ms(2_000)), Some(Reading::Kpm(90)));
 }
+
+#[test]
+fn the_unit_button_cycles_through_all_three_modes() {
+    assert_eq!(Mode::Wpm.next(), Mode::Kps);
+    assert_eq!(Mode::Kps.next(), Mode::Kpm);
+    assert_eq!(Mode::Kpm.next(), Mode::Wpm);
+}

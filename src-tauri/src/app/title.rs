@@ -2,7 +2,7 @@
 //! can be tested without a menu bar.
 
 use super::meter::Display;
-use crate::engine::Reading;
+use crate::engine::{Mode, Reading};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Tint {
@@ -21,6 +21,15 @@ pub struct Title {
     pub tooltip: &'static str,
 }
 
+/// The short unit shown next to a value (decision 004).
+pub fn unit(mode: Mode) -> &'static str {
+    match mode {
+        Mode::Wpm => "w/m",
+        Mode::Kps => "k/s",
+        Mode::Kpm => "k/m",
+    }
+}
+
 impl Title {
     pub fn of(display: Display) -> Self {
         let symbol_with = |value: &str, tint, tooltip| Self {
@@ -31,19 +40,19 @@ impl Title {
             widest: None,
             tooltip,
         };
-        let live = |value: String, unit: &str, widest| Self {
+        let live = |value: String, mode, widest| Self {
             symbol: false,
             value,
-            unit: unit.into(),
+            unit: unit(mode).into(),
             tint: Tint::Normal,
             widest: Some(widest),
             tooltip: "Kinetik",
         };
         match display {
             Display::Idle => symbol_with("", Tint::Normal, "Kinetik"),
-            Display::Live(Reading::Wpm(value)) => live(value.to_string(), "w/m", "888"),
-            Display::Live(Reading::Kps(value)) => live(format!("{value:.1}"), "k/s", "88.8"),
-            Display::Live(Reading::Kpm(value)) => live(value.to_string(), "k/m", "888"),
+            Display::Live(Reading::Wpm(value)) => live(value.to_string(), Mode::Wpm, "888"),
+            Display::Live(Reading::Kps(value)) => live(format!("{value:.1}"), Mode::Kps, "88.8"),
+            Display::Live(Reading::Kpm(value)) => live(value.to_string(), Mode::Kpm, "888"),
             Display::Paused => symbol_with("❚❚", Tint::Normal, "Kinetik: paused"),
             Display::NeedsPermission => symbol_with(
                 "!",

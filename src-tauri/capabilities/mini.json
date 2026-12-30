@@ -1,0 +1,6 @@
+{
+  "identifier": "mini",
+  "description": "The mini window only listens for view updates.",
+  "windows": ["mini"],
+  "permissions": ["core:event:allow-listen"]
+}

@@ -2,3 +2,4 @@
 - [002](002-distribution.md) distribution, signing, releases
 - [003](003-window-buttons.md) mini window buttons
 - [004](004-units.md) keys per minute, w/m k/s k/m units
+- [005](005-dock-icon.md) Dock icon while the mini window is open

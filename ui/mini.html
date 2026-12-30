@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Kinetik</title>
+    <link rel="stylesheet" href="mini.css" />
+  </head>
+  <body>
+    <div class="lights">
+      <button class="close" data-command="mini_close" aria-label="Close">✕</button>
+      <button class="min" data-command="mini_minimize" aria-label="Minimize">−</button>
+      <button class="pin" data-command="mini_toggle_pin" aria-label="Keep on top" aria-pressed="false" id="pin">↑</button>
+    </div>
+    <div class="value muted" id="value">0</div>
+    <button class="unit" data-command="mini_cycle_unit" aria-label="Change unit" id="unit"></button>
+    <script src="mini.js"></script>
+  </body>
+</html>
