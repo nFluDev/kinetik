@@ -1,0 +1,9 @@
+- State / next step: HANDOFF.md
+- How to work: PROTOCOL.md
+- Scope, platform: spec/overview.md
+- Code layout, settings data: spec/architecture.md
+- Look, symbol: spec/design-system.md, design/mockup.html
+- Features: spec/features/ (measurement, capture-privacy, menu-bar, mini-window, settings-onboarding, updates-release)
+- Decisions: decisions/INDEX.md
+- Plan: phases/  Finished-phase reports: log/
+- Original discovery (history): discovery/notes.md

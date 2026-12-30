@@ -1,0 +1,12 @@
+# Architecture
+Tauri 2 (checked 2026-12-30: tauri 2.13.1, CLI 2.13.1, plugin-updater 2.14.1, plugin-autostart 2.7.0). Rust core; UI in plain HTML/CSS/JS (no framework, no bundler). No Swift.
+
+- `src-tauri/src/engine` pure rate math, no OS calls, unit tested.
+- `src-tauri/src/capture` OS key events behind a small trait (`macos.rs` now; Windows/Linux later). Emits only {time, is_character}.
+- `src-tauri/src/app` tray, menu, windows, settings, updater.
+- `ui/` mini window, settings, onboarding.
+
+Flow: capture thread -> engine -> ticker (4 Hz, only while active) -> tray title + window events.
+
+## Settings (only stored data; JSON in app config dir)
+show_menu_bar=true, show_mini=true, mode=wpm|kps, theme=system|light|dark, auto_update_check=true, pinned=true, mini_x, mini_y. Launch at login is read from the OS. Unknown or corrupt values fall back to defaults.

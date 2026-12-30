@@ -1,0 +1,18 @@
+# P03 — capture-permission
+Model: sonnet, effort high | Why: OS permissions and signing; highest risk. After two failed attempts switch to opus high in a new chat
+Weight: 18 | Depends on: P02
+Goal: Real keystrokes reach the engine safely; permission survives a rebuild.
+Read ONLY: docs/spec/features/capture-privacy.md, docs/spec/features/measurement.md, docs/spec/architecture.md, docs/decisions/002-distribution.md
+Touch: src-tauri/src/capture/, scripts/, signing config
+Tasks:
+- [ ] Listen-only CGEventTap on its own thread; classify keys incl. auto-repeat flag
+- [ ] Preflight/request Input Monitoring, state reported to app
+- [ ] Handle tap-disabled events and revocation
+- [ ] Create self-signed code signing cert (user may need to type the Mac password) and sign builds
+- [ ] Spike: grant, change code, rebuild, confirm grant persists
+Acceptance criteria:
+- REQ-020, REQ-021, REQ-023, REQ-024 met
+- REQ-063 proven by the spike, or reported to the user with options
+- Independent review of capture code (privacy, no input freeze)
+Verify: cargo test; signed build; manual: type in another app and read debug counts (counts only); revoke permission while running; password field
+Out of scope: UI beyond debug output

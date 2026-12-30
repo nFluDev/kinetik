@@ -1,0 +1,10 @@
+node_modules/
+target/
+dist/
+src-tauri/gen/
+.DS_Store
+*.key
+*.p12
+*.pem
+.env
+.claude/settings.local.json
