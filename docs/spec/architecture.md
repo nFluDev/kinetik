@@ -3,6 +3,7 @@ Tauri 2 (checked 2026-12-30: tauri 2.13.1, CLI 2.13.1, plugin-updater 2.14.1, pl
 
 - `src-tauri/src/engine` pure rate math, no OS calls, unit tested.
 - `src-tauri/src/capture` OS key events behind a small trait (`macos.rs` now; Windows/Linux later). Emits only {time, is_character, is_repeat}.
+- `src-tauri/src/app/meter.rs` owns the engine on its own thread, fed by a channel.
 - `src-tauri/src/app` tray, menu, windows, settings, updater.
 - `ui/` mini window, settings, onboarding.
 

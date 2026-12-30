@@ -113,15 +113,21 @@ impl Engine {
         })
     }
 
+    // Used by the pause menu item (P04).
+    #[cfg_attr(not(test), expect(dead_code))]
     pub fn pause(&mut self) {
         self.paused = true;
         self.session = None;
     }
 
+    // Used by the pause menu item (P04).
+    #[cfg_attr(not(test), expect(dead_code))]
     pub fn resume(&mut self) {
         self.paused = false;
     }
 
+    // Used by the pause menu item (P04).
+    #[cfg_attr(not(test), expect(dead_code))]
     pub fn is_paused(&self) -> bool {
         self.paused
     }

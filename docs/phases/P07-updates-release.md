@@ -6,6 +6,7 @@ Read ONLY: docs/spec/features/updates-release.md, docs/decisions/002-distributio
 Touch: src-tauri/src/app/, ui/, scripts/release.sh
 Tasks:
 - [ ] Updater keys (outside repo, user backs up)
+- [ ] Back up the code signing identity "Kinetik Code Signing" (user chooses the export password)
 - [ ] Check/install flow and states
 - [ ] release.sh: build, sign, dmg, latest.json, gh release (asks before publishing)
 - [ ] Ask user before creating the public GitHub repo

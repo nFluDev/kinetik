@@ -1,3 +1,4 @@
+mod meter;
 mod tray;
 
 pub fn run() {
@@ -9,6 +10,7 @@ pub fn run() {
             #[cfg(target_os = "macos")]
             app.set_activation_policy(tauri::ActivationPolicy::Accessory);
             tray::create(app.handle())?;
+            meter::start()?;
             Ok(())
         })
         .run(tauri::generate_context!())
