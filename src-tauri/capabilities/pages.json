@@ -1,0 +1,6 @@
+{
+  "identifier": "pages",
+  "description": "Settings and first launch only listen for state updates.",
+  "windows": ["settings", "welcome"],
+  "permissions": ["core:event:allow-listen"]
+}

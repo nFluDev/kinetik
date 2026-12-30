@@ -1,6 +1,7 @@
 mod controller;
 mod meter;
 mod mini;
+mod pages;
 mod placement;
 mod settings;
 mod status_item;
@@ -8,7 +9,8 @@ mod title;
 mod tray;
 mod view;
 
-use tauri::Manager;
+use tauri::{Manager, RunEvent, WindowEvent};
+use tauri_plugin_autostart::MacosLauncher;
 
 use controller::Controller;
 use settings::Settings;
@@ -20,7 +22,13 @@ pub fn run() {
     let builder = builder.activate_ignoring_other_apps(false);
     builder
         // Registered first so a second launch exits before doing anything else.
-        .plugin(tauri_plugin_single_instance::init(|_app, _args, _cwd| {}))
+        .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
+            controller::reopen(app);
+        }))
+        .plugin(tauri_plugin_autostart::init(
+            MacosLauncher::LaunchAgent,
+            None,
+        ))
         .invoke_handler(tauri::generate_handler![
             controller::mini_ready,
             controller::mini_close,
@@ -28,6 +36,11 @@ pub fn run() {
             controller::mini_toggle_pin,
             controller::mini_cycle_unit,
             controller::mini_drag,
+            pages::page_state,
+            pages::page_change,
+            pages::page_close,
+            pages::open_input_monitoring,
+            pages::reopen_app,
         ])
         .setup(|app| {
             #[cfg(target_os = "macos")]
@@ -46,17 +59,22 @@ pub fn run() {
             let items = tray::create(app.handle(), &settings)?;
             let saved = settings.mini_x.zip(settings.mini_y);
             app.manage(Controller::new(settings, path, meter, items));
+            app.set_menu(tray::app_menu(app.handle())?)?;
             mini::create(app.handle(), saved)?;
             controller::apply_saved(app.handle());
             Ok(())
         })
         .build(tauri::generate_context!())
         .expect("failed to start Kinetik")
-        .run(|app, event| {
-            // A Dock icon click while already active, e.g. after minimizing.
+        .run(|app, event| match event {
+            // A Dock icon click, or opening the app while it runs.
             #[cfg(target_os = "macos")]
-            if let tauri::RunEvent::Reopen { .. } = event {
-                controller::activated(app);
-            }
+            RunEvent::Reopen { .. } => controller::reopen(app),
+            RunEvent::WindowEvent {
+                label,
+                event: WindowEvent::Destroyed,
+                ..
+            } if pages::is_page(&label) => controller::refresh_dock_icon(app, Some(&label)),
+            _ => {}
         });
 }

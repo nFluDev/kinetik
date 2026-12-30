@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Kinetik Settings</title>
+    <link rel="stylesheet" href="pages.css" />
+  </head>
+  <body>
+    <main id="page" hidden>
+      <label class="row">Show in menu bar<input type="checkbox" id="show_menu_bar" /></label>
+      <label class="row">Show mini window<input type="checkbox" id="show_mini" /></label>
+      <label class="row">Mode
+        <select id="mode">
+          <option value="wpm">Words per Minute</option>
+          <option value="kps">Keys per Second</option>
+          <option value="kpm">Keys per Minute</option>
+        </select>
+      </label>
+      <label class="row">Appearance
+        <select id="theme">
+          <option value="system">System</option>
+          <option value="light">Light</option>
+          <option value="dark">Dark</option>
+        </select>
+      </label>
+      <label class="row">Launch at login<input type="checkbox" id="launch_at_login" /></label>
+      <label class="row">Check for updates automatically<input type="checkbox" id="auto_update_check" /></label>
+      <div class="row" id="permission" hidden>
+        <span class="warning" id="permission_text"></span>
+        <button type="button" id="permission_button"></button>
+      </div>
+      <p class="note">Kinetik <span id="version"></span>. Key presses are only counted; what you type is never stored or sent.</p>
+    </main>
+    <script src="settings.js"></script>
+  </body>
+</html>

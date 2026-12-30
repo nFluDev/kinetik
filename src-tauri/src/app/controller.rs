@@ -12,7 +12,8 @@ use tauri::{AppHandle, Emitter, Manager};
 use super::{
     meter::{Display, Message},
     mini,
-    settings::Settings,
+    pages::{self, Access, Page},
+    settings::{Settings, Theme},
     tray::{self, Items},
     view::View,
 };
@@ -30,6 +31,8 @@ struct State {
     settings: Settings,
     paused: bool,
     display: Display,
+    /// The permission screen opens by itself only once per launch.
+    welcomed: bool,
 }
 
 impl Controller {
@@ -39,6 +42,7 @@ impl Controller {
                 settings,
                 paused: false,
                 display: Display::Idle,
+                welcomed: false,
             }),
             path,
             meter,
@@ -74,18 +78,36 @@ pub fn report<E: std::fmt::Display>(result: Result<(), E>) {
     }
 }
 
-/// Puts the stored window settings into effect at launch.
+/// Puts the stored settings into effect at launch.
 pub fn apply_saved(app: &AppHandle) {
-    let settings = app.state::<Controller>().lock().settings.clone();
+    let (settings, display) = snapshot(app);
+    apply_theme(app, settings.theme);
+    if !settings.show_menu_bar {
+        report(tray::set_visible(app, false, display));
+    }
     mini::set_pinned(settings.pinned);
-    set_dock_icon(app, settings.show_mini);
+    refresh_dock_icon(app, None);
     if settings.show_mini {
         mini::show();
     }
 }
 
-/// An open mini window puts the app in the Dock and Cmd+Tab (decision 005).
-fn set_dock_icon(app: &AppHandle, shown: bool) {
+pub fn snapshot(app: &AppHandle) -> (Settings, Display) {
+    let controller = app.state::<Controller>();
+    let state = controller.lock();
+    (state.settings.clone(), state.display)
+}
+
+/// The app is in the Dock and Cmd+Tab while it has a window (decision 005),
+/// and whenever there is no menu bar item to reach it by (REQ-033).
+fn needs_dock_icon(settings: &Settings, page_open: bool) -> bool {
+    settings.show_mini || !settings.show_menu_bar || page_open
+}
+
+/// `closing` is a page on its way out, which no longer counts.
+pub fn refresh_dock_icon(app: &AppHandle, closing: Option<&str>) {
+    let (settings, _) = snapshot(app);
+    let shown = needs_dock_icon(&settings, pages::any_open(app, closing));
     #[cfg(target_os = "macos")]
     report(app.set_activation_policy(if shown {
         tauri::ActivationPolicy::Regular
@@ -106,11 +128,32 @@ pub fn activated(app: &AppHandle) {
     }
 }
 
+/// A Dock click or a second launch shows the mini window (REQ-033, REQ-052).
+pub fn reopen(app: &AppHandle) {
+    if app.try_state::<Controller>().is_some() {
+        set_shown(app, true);
+    }
+}
+
 /// A new value from the meter.
 pub fn display(app: &AppHandle, display: Display) {
-    app.state::<Controller>().lock().display = display;
+    let (access_changed, welcome) = {
+        let controller = app.state::<Controller>();
+        let mut state = controller.lock();
+        let changed = Access::of(state.display) != Access::of(display);
+        state.display = display;
+        let welcome = !state.welcomed && display == Display::NeedsPermission;
+        state.welcomed |= welcome;
+        (changed, welcome)
+    };
     tray::show(app, display);
     push(app);
+    if access_changed {
+        pages::push(app);
+    }
+    if welcome {
+        pages::open(app, Page::Welcome);
+    }
 }
 
 pub fn set_mode(app: &AppHandle, mode: Mode) {
@@ -120,6 +163,7 @@ pub fn set_mode(app: &AppHandle, mode: Mode) {
     report(controller.items.check_mode(mode));
     report(controller.meter.send(Message::SetMode(mode)));
     push(app);
+    pages::push(app);
 }
 
 pub fn toggle_pause(app: &AppHandle) {
@@ -133,16 +177,47 @@ pub fn toggle_pause(app: &AppHandle) {
     report(controller.meter.send(Message::SetPaused(paused)));
 }
 
-fn set_shown(app: &AppHandle, shown: bool) {
+pub fn set_shown(app: &AppHandle, shown: bool) {
     let controller = app.state::<Controller>();
     controller.change(|settings| settings.show_mini = shown);
     report(controller.items.check_mini(shown));
-    set_dock_icon(app, shown);
+    refresh_dock_icon(app, None);
     if shown {
         mini::show();
     } else {
         mini::hide();
     }
+    pages::push(app);
+}
+
+pub fn set_menu_bar(app: &AppHandle, shown: bool) {
+    app.state::<Controller>()
+        .change(|settings| settings.show_menu_bar = shown);
+    // The Dock icon appears before the menu bar item goes, never after.
+    refresh_dock_icon(app, None);
+    let (_, display) = snapshot(app);
+    report(tray::set_visible(app, shown, display));
+}
+
+pub fn set_theme(app: &AppHandle, theme: Theme) {
+    app.state::<Controller>()
+        .change(|settings| settings.theme = theme);
+    apply_theme(app, theme);
+    push(app);
+}
+
+/// Covers every window, title bars included (REQ-046).
+fn apply_theme(app: &AppHandle, theme: Theme) {
+    app.set_theme(match theme {
+        Theme::System => None,
+        Theme::Light => Some(tauri::Theme::Light),
+        Theme::Dark => Some(tauri::Theme::Dark),
+    });
+}
+
+pub fn set_auto_update_check(app: &AppHandle, on: bool) {
+    app.state::<Controller>()
+        .change(|settings| settings.auto_update_check = on);
 }
 
 /// The menu item: a minimized window comes back instead of being closed.
@@ -191,12 +266,35 @@ pub fn mini_toggle_pin(app: AppHandle) {
 
 #[tauri::command]
 pub fn mini_cycle_unit(app: AppHandle) {
-    let mode = app.state::<Controller>().lock().settings.mode;
+    let (settings, display) = snapshot(&app);
     mini::raise();
-    set_mode(&app, mode.next());
+    // While nothing can be counted, the label under "!" explains why instead.
+    if Access::of(display) == Access::Missing {
+        pages::open(&app, Page::Welcome);
+    } else {
+        set_mode(&app, settings.mode.next());
+    }
 }
 
 #[tauri::command]
 pub fn mini_drag() {
     mini::drag();
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_dock_icon_keeps_the_app_reachable() {
+        let settings = |show_mini, show_menu_bar| Settings {
+            show_mini,
+            show_menu_bar,
+            ..Settings::default()
+        };
+        assert!(!needs_dock_icon(&settings(false, true), false));
+        assert!(needs_dock_icon(&settings(true, true), false));
+        assert!(needs_dock_icon(&settings(false, false), false));
+        assert!(needs_dock_icon(&settings(false, true), true));
+    }
 }

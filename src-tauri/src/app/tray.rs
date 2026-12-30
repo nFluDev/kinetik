@@ -1,8 +1,8 @@
-//! The menu bar item and its menu (REQ-031).
+//! The menu bar item and its menu (REQ-031), and the app menu.
 
 use tauri::{
     image::Image,
-    menu::{CheckMenuItem, Menu, MenuItem, PredefinedMenuItem},
+    menu::{CheckMenuItem, Menu, MenuItem, PredefinedMenuItem, Submenu},
     tray::TrayIconBuilder,
     AppHandle, Wry,
 };
@@ -10,6 +10,7 @@ use tauri::{
 use super::{
     controller::{self, report},
     meter::Display,
+    pages::{self, Page},
     settings::Settings,
     status_item,
     title::Title,
@@ -23,6 +24,7 @@ const KPS_ID: &str = "kps";
 const KPM_ID: &str = "kpm";
 const MINI_ID: &str = "mini";
 const PAUSE_ID: &str = "pause";
+const SETTINGS_ID: &str = "settings";
 const QUIT_ID: &str = "quit";
 
 /// The menu items whose look changes.
@@ -67,7 +69,7 @@ pub fn create(app: &AppHandle, settings: &Settings) -> tauri::Result<Items> {
         mini: check(MINI_ID, "Show Mini Window", settings.show_mini)?,
         pause: MenuItem::with_id(app, PAUSE_ID, "Pause Counting", true, None::<&str>)?,
     };
-    let quit = MenuItem::with_id(app, QUIT_ID, "Quit Kinetik", true, Some("CmdOrCtrl+Q"))?;
+    let quit = quit_item(app)?;
     let menu = Menu::with_items(
         app,
         &[
@@ -78,7 +80,7 @@ pub fn create(app: &AppHandle, settings: &Settings) -> tauri::Result<Items> {
             &items.mini,
             &items.pause,
             &PredefinedMenuItem::separator(app)?,
-            &later("settings", "Settings…")?,
+            &settings_item(app)?,
             &later("updates", "Check for Updates…")?,
             &quit,
         ],
@@ -94,11 +96,60 @@ pub fn create(app: &AppHandle, settings: &Settings) -> tauri::Result<Items> {
             KPM_ID => controller::set_mode(app, Mode::Kpm),
             MINI_ID => controller::toggle_mini(app),
             PAUSE_ID => controller::toggle_pause(app),
+            SETTINGS_ID => pages::open(app, Page::Settings),
             QUIT_ID => app.exit(0),
             _ => {}
         })
         .build(app)?;
     Ok(items)
+}
+
+fn settings_item(app: &AppHandle) -> tauri::Result<MenuItem<Wry>> {
+    MenuItem::with_id(app, SETTINGS_ID, "Settings…", true, Some("CmdOrCtrl+,"))
+}
+
+fn quit_item(app: &AppHandle) -> tauri::Result<MenuItem<Wry>> {
+    MenuItem::with_id(app, QUIT_ID, "Quit Kinetik", true, Some("CmdOrCtrl+Q"))
+}
+
+/// The menu at the top of the screen while the app is in the Dock. It keeps
+/// Settings reachable when the menu bar item is off. Its events reach the same
+/// handler as the menu bar item's.
+pub fn app_menu(app: &AppHandle) -> tauri::Result<Menu<Wry>> {
+    let kinetik = Submenu::with_items(
+        app,
+        "Kinetik",
+        true,
+        &[
+            &PredefinedMenuItem::about(app, None, None)?,
+            &PredefinedMenuItem::separator(app)?,
+            &settings_item(app)?,
+            &PredefinedMenuItem::separator(app)?,
+            &PredefinedMenuItem::hide(app, None)?,
+            &PredefinedMenuItem::hide_others(app, None)?,
+            &PredefinedMenuItem::separator(app)?,
+            &quit_item(app)?,
+        ],
+    )?;
+    let window = Submenu::with_items(
+        app,
+        "Window",
+        true,
+        &[&PredefinedMenuItem::close_window(app, None)?],
+    )?;
+    Menu::with_items(app, &[&kinetik, &window])
+}
+
+/// Hiding removes the item; showing builds it again, so it is redrawn.
+/// Must run on the main thread.
+pub fn set_visible(app: &AppHandle, visible: bool, display: Display) -> tauri::Result<()> {
+    if let Some(tray) = app.tray_by_id(TRAY_ID) {
+        tray.set_visible(visible)?;
+        if visible {
+            show(app, display);
+        }
+    }
+    Ok(())
 }
 
 /// Must run on the main thread.

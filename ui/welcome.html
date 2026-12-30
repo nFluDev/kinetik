@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Welcome to Kinetik</title>
+    <link rel="stylesheet" href="pages.css" />
+  </head>
+  <body>
+    <main id="page" hidden>
+      <h1>Allow Input Monitoring</h1>
+      <p>Kinetik needs this permission to count your key presses. It never reads, saves or sends what you type.</p>
+      <p class="status" id="status" role="status"></p>
+      <div class="buttons">
+        <button type="button" class="primary" id="open">Open System Settings</button>
+        <button type="button" id="reopen">Quit and Reopen</button>
+        <button type="button" class="primary" id="done" hidden>Done</button>
+      </div>
+      <p class="note" id="help">In the list, turn Kinetik on. If it is not listed, click “+” and choose Kinetik. If the status above does not change afterwards, use Quit and Reopen.</p>
+    </main>
+    <script src="welcome.js"></script>
+  </body>
+</html>
