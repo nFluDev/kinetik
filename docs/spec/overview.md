@@ -1,5 +1,5 @@
 # Overview
-Kinetik: tiny open-source (MIT) app showing live typing speed (WPM or keys/s) in the menu bar and in a small floating window. Primary user: the owner on macOS; public on GitHub. UI English. Free only.
+Kinetik: tiny open-source (MIT) app showing live typing speed (words/min, keys/s or keys/min) in the menu bar and in a small floating window. Primary user: the owner on macOS; public on GitHub. UI English. Free only.
 
 ## v1 (macOS only)
 Features in [features/](features/). Look: [design-system.md](design-system.md), [mockup](../design/mockup.html). Where mockup and specs differ, specs win.

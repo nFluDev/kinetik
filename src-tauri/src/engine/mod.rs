@@ -28,6 +28,7 @@ pub struct KeyEvent {
 pub enum Mode {
     Wpm,
     Kps,
+    Kpm,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -35,6 +36,8 @@ pub enum Reading {
     Wpm(u32),
     /// Rounded to one decimal.
     Kps(f64),
+    /// All key presses per minute.
+    Kpm(u32),
 }
 
 struct Session {
@@ -110,6 +113,10 @@ impl Engine {
             Mode::Kps => {
                 let per_second = session.presses.len() as f64 / window;
                 Reading::Kps((per_second * 10.0).round() / 10.0)
+            }
+            Mode::Kpm => {
+                let per_minute = session.presses.len() as f64 * 60.0 / window;
+                Reading::Kpm(per_minute.round() as u32)
             }
         })
     }

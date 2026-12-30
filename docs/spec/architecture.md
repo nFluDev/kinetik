@@ -10,4 +10,4 @@ Tauri 2 (checked 2026-12-30: tauri 2.13.1, CLI 2.13.1, plugin-updater 2.14.1, pl
 Flow: capture thread -> engine -> ticker (4 Hz, only while active) -> tray title + window events.
 
 ## Settings (only stored data; JSON in app config dir)
-show_menu_bar=true, show_mini=true, mode=wpm|kps, theme=system|light|dark, auto_update_check=true, pinned=true, mini_x, mini_y. Launch at login is read from the OS. Unknown or corrupt values fall back to defaults.
+show_menu_bar=true, show_mini=true, mode=wpm|kps|kpm, theme=system|light|dark, auto_update_check=true, pinned=true, mini_x, mini_y. Launch at login is read from the OS. Unknown or corrupt values fall back to defaults.

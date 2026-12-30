@@ -41,8 +41,9 @@ impl Title {
         };
         match display {
             Display::Idle => symbol_with("", Tint::Normal, "Kinetik"),
-            Display::Live(Reading::Wpm(value)) => live(value.to_string(), "wpm", "888"),
+            Display::Live(Reading::Wpm(value)) => live(value.to_string(), "w/m", "888"),
             Display::Live(Reading::Kps(value)) => live(format!("{value:.1}"), "k/s", "88.8"),
+            Display::Live(Reading::Kpm(value)) => live(value.to_string(), "k/m", "888"),
             Display::Paused => symbol_with("❚❚", Tint::Normal, "Kinetik: paused"),
             Display::NeedsPermission => symbol_with(
                 "!",
@@ -71,9 +72,11 @@ mod tests {
     #[test]
     fn a_live_value_replaces_the_symbol() {
         let wpm = Title::of(Display::Live(Reading::Wpm(62)));
-        assert_eq!((wpm.symbol, &*wpm.value, &*wpm.unit), (false, "62", "wpm"));
+        assert_eq!((wpm.symbol, &*wpm.value, &*wpm.unit), (false, "62", "w/m"));
         let kps = Title::of(Display::Live(Reading::Kps(5.0)));
         assert_eq!((&*kps.value, &*kps.unit), ("5.0", "k/s"));
+        let kpm = Title::of(Display::Live(Reading::Kpm(300)));
+        assert_eq!((&*kpm.value, &*kpm.unit), ("300", "k/m"));
     }
 
     #[test]

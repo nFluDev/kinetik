@@ -1,5 +1,5 @@
 //! Draws the menu bar item. Tauri's title is one plain string, but the design
-//! needs steady digits, a small unit and a fixed width, so the AppKit button
+//! needs steady digits, a smaller unit and a fixed width, so the AppKit button
 //! is styled directly.
 
 use objc2::{rc::Retained, runtime::AnyObject};
@@ -41,7 +41,11 @@ fn apply(item: &NSStatusItem, title: &Title, mtm: MainThreadMarker) {
     let text = attributed(&title.value, &title.unit, title.tint);
     button.setAttributedTitle(&text);
     item.setLength(match title.widest {
-        Some(widest) => attributed(widest, &title.unit, title.tint).size().width + PADDING,
+        // A value longer than the reserved one still gets its full width.
+        Some(widest) => {
+            let reserved = attributed(widest, &title.unit, title.tint).size().width;
+            reserved.max(text.size().width) + PADDING
+        }
         None => NSVariableStatusItemLength,
     });
     // The tray library puts a click-catching view over the button and only
@@ -55,7 +59,8 @@ fn apply(item: &NSStatusItem, title: &Title, mtm: MainThreadMarker) {
     }
 }
 
-/// `value` in the menu bar font with equal-width digits, then a smaller `unit`.
+/// `value` in the menu bar font with equal-width digits, then a slightly
+/// smaller `unit`.
 fn attributed(value: &str, unit: &str, tint: Tint) -> Retained<NSAttributedString> {
     // SAFETY: reading immutable AppKit constants.
     let (medium, semibold) = unsafe { (NSFontWeightMedium, NSFontWeightSemibold) };
@@ -72,8 +77,8 @@ fn attributed(value: &str, unit: &str, tint: Tint) -> Retained<NSAttributedStrin
     if !unit.is_empty() {
         text.appendAttributedString(&run(
             &format!(" {unit}"),
-            &NSFont::systemFontOfSize_weight(10.0, semibold),
-            &NSColor::secondaryLabelColor(),
+            &NSFont::systemFontOfSize_weight(11.5, semibold),
+            &color,
         ));
     }
     Retained::into_super(text)

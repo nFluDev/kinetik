@@ -192,3 +192,17 @@ fn req015_resume_starts_clean() {
     press(&mut engine, 1_300, true);
     assert_eq!(kps(&mut engine, 1_300), Some(Reading::Kps(1.0)));
 }
+
+#[test]
+fn keys_per_minute_counts_every_press() {
+    let mut engine = Engine::default();
+    for (time, is_character) in [(0, true), (500, false), (1_000, true)] {
+        engine.record(KeyEvent {
+            time: ms(time),
+            is_character,
+            is_repeat: false,
+        });
+    }
+    // 3 presses in 2 s, the non-character one included.
+    assert_eq!(engine.reading(Mode::Kpm, ms(2_000)), Some(Reading::Kpm(90)));
+}

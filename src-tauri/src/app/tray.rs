@@ -24,6 +24,7 @@ const SYMBOL: &[u8] = include_bytes!("../../icons/tray.png");
 const TRAY_ID: &str = "main";
 const WPM_ID: &str = "wpm";
 const KPS_ID: &str = "kps";
+const KPM_ID: &str = "kpm";
 const PAUSE_ID: &str = "pause";
 const QUIT_ID: &str = "quit";
 
@@ -40,6 +41,7 @@ pub fn create(
 
     let wpm = check(WPM_ID, "Words per Minute", settings.mode == Mode::Wpm)?;
     let kps = check(KPS_ID, "Keys per Second", settings.mode == Mode::Kps)?;
+    let kpm = check(KPM_ID, "Keys per Minute", settings.mode == Mode::Kpm)?;
     let mini = CheckMenuItem::with_id(app, "mini", "Show Mini Window", false, false, None::<&str>)?;
     let pause = MenuItem::with_id(app, PAUSE_ID, "Pause Counting", true, None::<&str>)?;
     let quit = MenuItem::with_id(app, QUIT_ID, "Quit Kinetik", true, Some("CmdOrCtrl+Q"))?;
@@ -48,6 +50,7 @@ pub fn create(
         &[
             &wpm,
             &kps,
+            &kpm,
             &PredefinedMenuItem::separator(app)?,
             &mini,
             &pause,
@@ -68,11 +71,16 @@ pub fn create(
             let (settings, paused) = &mut *state;
             let id = event.id().as_ref();
             match id {
-                WPM_ID | KPS_ID => {
-                    settings.mode = if id == WPM_ID { Mode::Wpm } else { Mode::Kps };
+                WPM_ID | KPS_ID | KPM_ID => {
+                    settings.mode = match id {
+                        KPS_ID => Mode::Kps,
+                        KPM_ID => Mode::Kpm,
+                        _ => Mode::Wpm,
+                    };
                     // A click flips the item's own check; set both again.
                     report(wpm.set_checked(settings.mode == Mode::Wpm));
                     report(kps.set_checked(settings.mode == Mode::Kps));
+                    report(kpm.set_checked(settings.mode == Mode::Kpm));
                     let _ = meter.send(Message::SetMode(settings.mode));
                     report(settings.save(&settings_path));
                 }
