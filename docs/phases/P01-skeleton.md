@@ -12,6 +12,6 @@ Tasks:
 Acceptance criteria:
 - [x] REQ-001: `lipo -archs` shows x86_64 arm64
 - [x] REQ-002: idle CPU ~0% in Activity Monitor / ps
-- [ ] Tray icon visible, Quit works (user check; automation could not confirm)
+- [x] Tray icon visible, Quit works (confirmed by user)
 Verify: npm run tauri build -- --target universal-apple-darwin; cargo test; cargo clippy -- -D warnings
 Out of scope: counting, windows, settings
