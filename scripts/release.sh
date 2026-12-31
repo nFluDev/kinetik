@@ -33,14 +33,19 @@ npm test
 rustup target add aarch64-apple-darwin x86_64-apple-darwin >/dev/null
 out="src-tauri/target/universal-apple-darwin/release/bundle"
 rm -rf "$out"
-TAURI_SIGNING_PRIVATE_KEY=$(cat "$key") TAURI_SIGNING_PRIVATE_KEY_PASSWORD="" \
+# Keeps this Mac's user name and folders out of the published program.
+RUSTFLAGS="--remap-path-prefix=$HOME=/build" \
+  TAURI_SIGNING_PRIVATE_KEY=$(cat "$key") TAURI_SIGNING_PRIVATE_KEY_PASSWORD="" \
   npx tauri build --target universal-apple-darwin \
   --config '{"bundle":{"createUpdaterArtifacts":true}}'
 
 app="$out/macos/Kinetik.app"
 codesign --verify --deep --strict "$app"
+if grep -aqF "$HOME" "$app/Contents/MacOS/kinetik"; then
+  fail "the program still contains paths from $HOME"
+fi
 codesign --verify -R="certificate leaf = H\"$certificate\"" "$app" ||
-  fail "the app is not signed with the released \"$identity\" certificate"
+  fail "the app is not signed with the released \"Kinetik Code Signing\" certificate"
 
 dist="dist/$version"
 rm -rf "$dist"
@@ -64,7 +69,7 @@ fi
 gh repo view "$repo" >/dev/null || fail "the GitHub repository does not exist"
 git push "https://github.com/$repo.git" main
 gh release create "$tag" --repo "$repo" --target "$commit" \
-  --title "Kinetik $version" --notes "Kinetik $version" \
+  --title "Kinetik $version" --notes "Install and first launch: https://github.com/$repo#install" \
   "$dist/Kinetik_${version}_universal.dmg" "$dist/Kinetik.app.tar.gz" \
   "$dist/Kinetik.app.tar.gz.sig" "$dist/latest.json"
 echo "Published $tag."

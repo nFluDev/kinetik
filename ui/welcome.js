@@ -25,6 +25,8 @@ function render({ access }) {
 $("open").addEventListener("click", () => invoke("open_input_monitoring"));
 $("reopen").addEventListener("click", () => invoke("reopen_app"));
 $("done").addEventListener("click", () => invoke("page_close"));
+// No browser menu ("Reload") in a native-looking window.
+document.addEventListener("contextmenu", (event) => event.preventDefault());
 document.addEventListener("keydown", (event) => {
   if (event.key === "Escape") invoke("page_close");
 });

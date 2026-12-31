@@ -40,6 +40,8 @@ function render(state) {
 
 $("install").addEventListener("click", () => invoke("update_install"));
 $("close").addEventListener("click", () => invoke("page_close"));
+// No browser menu ("Reload") in a native-looking window.
+document.addEventListener("contextmenu", (event) => event.preventDefault());
 document.addEventListener("keydown", (event) => {
   if (event.key === "Escape") invoke("page_close");
 });

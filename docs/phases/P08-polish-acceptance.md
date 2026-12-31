@@ -6,8 +6,8 @@ Read ONLY: docs/spec/ (all), docs/log/, src-tauri/, ui/
 Touch: README.md, LICENSE, fixes
 Tasks:
 - [ ] Acceptance pass over every REQ
-- [ ] Security/privacy and performance review
-- [ ] README with screenshots, LICENSE
+- [x] Security/privacy and performance review
+- [x] README with screenshots, LICENSE
 - [ ] Ask approval, then release 1.0.0
 Acceptance criteria:
 - REQ-064 and every earlier REQ checked; unverified items (arm64 on real hardware) stated in README

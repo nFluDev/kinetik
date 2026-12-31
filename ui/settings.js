@@ -27,6 +27,8 @@ for (const control of controls) {
 $("permission_button").addEventListener("click", () =>
   invoke(access === "restart" ? "reopen_app" : "open_input_monitoring"),
 );
+// No browser menu ("Reload") in a native-looking window.
+document.addEventListener("contextmenu", (event) => event.preventDefault());
 document.addEventListener("keydown", (event) => {
   if (event.key === "Escape") invoke("page_close");
 });

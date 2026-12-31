@@ -11,3 +11,7 @@ Flow: capture thread -> engine -> ticker (4 Hz, only while active) -> tray title
 
 ## Settings (only stored data; JSON in app config dir)
 show_menu_bar=true, show_mini=true, mode=wpm|kps|kpm, theme=system|light|dark, auto_update_check=true, pinned=true, mini_x, mini_y. Launch at login is read from the OS. Unknown or corrupt values fall back to defaults. mini_x/mini_y are AppKit screen coordinates (window origin bottom-left, y up).
+
+Idle (REQ-002): the only wakeups are the capture thread's 1 s permission/tap check and the updater's hourly tick. Measured about 0.1% CPU, 70 MB RSS with the mini window open.
+
+Release builds remap `$HOME` out of the binary (`scripts/release.sh`, which fails if a home path remains).
