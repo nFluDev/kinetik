@@ -1,6 +1,27 @@
 # Kinetik
 
-Your typing speed, live, in the macOS menu bar and in a small floating window.
+<p align="center">
+  <img src="docs/images/social.png" alt="Kinetik: your typing speed, live, in the macOS menu bar">
+</p>
+
+<p align="center">
+  <a href="https://github.com/nFluDev/kinetik/releases/latest"><img src="https://img.shields.io/github/v/release/nFluDev/kinetik?label=download&color=0a74ff" alt="Latest release"></a>
+  <img src="https://img.shields.io/badge/macOS-11%2B-black?logo=apple" alt="macOS 11 or newer">
+  <img src="https://img.shields.io/badge/built%20with-Tauri%20%2B%20Rust-orange?logo=rust" alt="Built with Tauri and Rust">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-green" alt="MIT license"></a>
+</p>
+
+A tiny, free **typing speed meter for macOS**: see your WPM in the menu bar
+while you work in any app. No typing tests, no account, and what you type is
+never read or stored.
+
+<p align="center">
+  <b><a href="https://github.com/nFluDev/kinetik/releases/latest">Download for Mac</a></b>
+  · <a href="#install">How to install</a>
+  · <a href="#privacy">Privacy</a>
+</p>
+
+If Kinetik is useful to you, a ⭐ helps others find it.
 
 <p>
   <img src="docs/images/mini.png" width="168" alt="The mini window: the value, its unit and the close, minimize and keep-on-top buttons">
