@@ -5,7 +5,7 @@ Goal: Public v1.0.0.
 Read ONLY: docs/spec/ (all), docs/log/, src-tauri/, ui/
 Touch: README.md, LICENSE, fixes
 Tasks:
-- [ ] Acceptance pass over every REQ
+- [x] Acceptance pass over every REQ
 - [x] Security/privacy and performance review
 - [x] README with screenshots, LICENSE
 - [x] Ask approval, then release 1.0.0

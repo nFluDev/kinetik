@@ -1,16 +1,16 @@
 ## SIRADAKİ ADIM (kullanıcı için)
-- Faz: P08 — 1.0.0 yayında; son kabul denemeleri kaldı
-- Model: Sonnet 5.6  |  Effort: medium
-- Yeni sohbet: HAYIR — kalan iş küçük
+- Faz: yok — plan tamamlandı, 1.0.0 yayında
+- Model: -  |  Effort: -
+- Yeni sohbet: yeni bir istek olursa EVET
 - Yapıştırılacak mesaj:
-  > Kinetik 1.0.0'ı kurdum, kalan kontrolleri yapıp P08'i kapat.
-- Senden gerekenler: 1.0.0'ı kur (Check for Updates ya da dmg), Launch at login'i açıp Mac'e yeniden giriş yap, koyu görünümde Ayarlar penceresine bak. İsteğe bağlı: GitHub > Settings > Social preview'a docs/images/social.png yükle
+  > docs/HANDOFF.md dosyasını oku; isteğim: ...
+- Senden gerekenler: isteğe bağlı olarak docs/images/social.png'yi GitHub > Settings > Social preview'a yükle; anahtar yedeğini Mac dışında sakla
 
 ## STATE (for AI)
-Current phase and task: P08; 1.0.0 released (tag v1.0.0, 4 assets, latest.json OK); acceptance leftovers remain
-Read ONLY: docs/phases/P08-polish-acceptance.md and its list
-Done: review + fixes, README (banner scripts/social-preview.swift), LICENSE, topics/description/homepage, release notes, OSV + npm audit clean.
-Remaining: confirm 1.0.0 installed and counting with permission kept; login launch with permission; dark settings window; retake docs/images/settings.png (shows 0.1.0); welcome screen not rechecked; then docs/log/P08.md, PROGRESS.md, close phase.
-Known issues, risks, traps: arm64 untestable here. Tauri's own `mini` window is a hidden shell; act on the NSPanel in mini.rs. computer-use app_* sees the app only while mini is shown; background screenshots can be stale. Repo is public: no personal remarks; never push refs/original. v0.1.0 release and tag deleted on user request (binary had home paths).
-Last verification result: npm test OK (59 tests); release digest checked
-Next action: user tries 1.0.0
+Current phase and task: all phases done (P01-P08)
+Read ONLY: docs/INDEX.md, then what the request needs
+Done so far: v1.0.0 public at github.com/nFluDev/kinetik (docs/log/).
+Release: bump version in package.json and src-tauri/Cargo.toml, commit, `npm run release` (asks "yes"; needs user approval), then push.
+Known issues, risks, traps: arm64 untestable here. Tauri's own `mini` window is a hidden shell; act on the NSPanel in mini.rs. computer-use app_* sees the app only while the mini window is shown; background screenshots can be stale. Repo is public: no personal remarks; never push refs/original.
+Last verification result: npm test OK (59 tests); 1.0.0 installed, tap listen-only and enabled
+Next action: none; new ideas follow PROTOCOL "Changes and bugs"
